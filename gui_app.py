@@ -208,6 +208,8 @@ class App(tk.Tk):
                 print(unmatched_rows.to_string(index=False))
 
             print()
+            core.write_season_import_files(results, folder, year)
+            print()
             if results.get("career_batting") is not None:
                 core.append_to_cumulative(results["career_batting"], Path(self.vars["career_batting_retired"].get()), "career_batting")
             if results.get("career_pitching") is not None:
@@ -219,7 +221,7 @@ class App(tk.Tk):
                 remapped = core.remap_columns(results["league_leaders_pitching"], core.RETIRE_PITCHING_COLUMNS, "retire_pitching")
                 core.append_to_cumulative(remapped, Path(self.vars["retire_pitching"].get()), "retire_pitching", key_cols=["id", "year"])
 
-            print("\n=== Done. Upload the four files above to the site as usual. ===")
+            print(f"\n=== Done. To add just this season's rows to the live database, import the four files in import_{year}. ===")
             messagebox.showinfo("Done", "Update finished — see the log for details.\nUpload the four files to the site as usual.")
 
         except SystemExit as e:

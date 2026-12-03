@@ -225,6 +225,32 @@ def append_to_cumulative(filtered: pd.DataFrame, target_path: Path, label: str, 
           f"(header={'yes' if has_header else 'no'}, now {len(combined)} total rows)")
 
 
+def write_season_import_files(results: dict, output_dir: Path, year: int) -> Path:
+    """Write ONLY this season's retirees, in the exact layout of the site's
+    four tables (same columns and order, no header row), into
+    output_dir/import_{year}/. The league admin adds these rows to the
+    bottom of the live tables, so no earlier season's rows are included
+    and nothing has to be truncated or re-imported."""
+    import_dir = output_dir / f"import_{year}"
+    import_dir.mkdir(parents=True, exist_ok=True)
+    jobs = [
+        ("career_batting", None, f"CareerBatStat_retired_{year}.csv"),
+        ("career_pitching", None, f"CareerPitStat_retired_{year}.csv"),
+        ("league_leaders_batting", RETIRE_BATTING_COLUMNS, f"retire_batting_{year}.csv"),
+        ("league_leaders_pitching", RETIRE_PITCHING_COLUMNS, f"retire_pitching_{year}.csv"),
+    ]
+    print(f"Season-only import files (site layout, no header) -> {import_dir}")
+    for label, dest_cols, out_name in jobs:
+        df = results.get(label)
+        if df is None:
+            print(f"  {out_name}: skipped (source export not found)")
+            continue
+        out = remap_columns(df, dest_cols, out_name) if dest_cols else df
+        out.to_csv(import_dir / out_name, index=False, header=False)
+        print(f"  {out_name}: {len(out)} rows, {out.shape[1]} columns")
+    return import_dir
+
+
 def load_into_db(db_path: Path, year: int, results: dict):
     conn = sqlite3.connect(db_path)
     for label, df in results.items():
@@ -287,6 +313,9 @@ def main():
         print(f"\nWARNING: {len(unmatched)} retired ID(s) had no rows in ANY stat file "
               f"(likely never played a game, or an ID mismatch — worth a manual check):")
         print(unmatched_rows.to_string(index=False))
+
+    print()
+    write_season_import_files(results, output_dir, args.year)
 
     if args.append_batting or args.append_pitching:
         print()

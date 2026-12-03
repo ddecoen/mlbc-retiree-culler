@@ -86,6 +86,22 @@ Basic run — reproduces the old workbook's four `_RET_*.csv` outputs:
 python cull_retirees.py --year 2081 --input-dir /path/to/season/files
 ```
 
+Every run (script or `.exe`) also writes an `import_{year}/` folder with
+four files that hold **only that season's retirees**, in the exact layout
+of the site's tables (same columns and order, no header row):
+
+| File | Add to the bottom of |
+|---|---|
+| `CareerBatStat_retired_{year}.csv` | `CareerBatStat_retired` |
+| `CareerPitStat_retired_{year}.csv` | `CareerPitStat_retired` |
+| `retire_batting_{year}.csv` | `retire_batting` |
+| `retire_pitching_{year}.csv` | `retire_pitching` |
+
+These are what the league admin imports into the live database each
+season. No earlier seasons are included, so nothing needs truncating or
+re-importing. (`retire_batting`/`retire_pitching` have one row per
+season played by each new retiree.)
+
 Also load the results into a SQLite analytics DB (creates
 `retirees_career_batting`, `retirees_career_pitching`,
 `retirees_league_leaders_batting`, `retirees_league_leaders_pitching`
